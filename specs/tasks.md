@@ -13,9 +13,9 @@
 ## Phase 1: Project Scaffold & SQLite Setup
 **Suggested Branch:** `phase/1-scaffold` | **Issues:** `Chore-1`
 
-- [ ] Scaffold Laravel Rust project with React + Inertia (`laravel new ... --rust`)
-- [ ] Configure SQLite database connection in `.env` and create the local SQLite file
-- [ ] Run initial framework migrations (`users`, sessions) and verify app boots
+- [x] Scaffold Laravel Rust project with React + Inertia (`laravel new ... --rust`)
+- [x] Configure SQLite database connection in `.env` and create the local SQLite file
+- [x] Run initial framework migrations (`users`, sessions) and verify app boots
 
 ## Phase 2: Simple Authentication
 **Suggested Branch:** `phase/2-auth` | **Issues:** `US-1.1`, `US-1.2`, `US-1.3`, `US-1.4`
