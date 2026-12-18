@@ -14,12 +14,16 @@ specs/issues.md
 *.sqlite-wal
 database/*.sqlite
 database/*.sqlite-*
+storage/app/*.sqlite
+storage/app/*.sqlite-*
 
 # Rust / Cargo (keep Cargo.lock committed for binary apps)
 /target/
+/.cargo/config.local.toml
 **/*.rs.bk
 
 # Node / Vite / React (Inertia)
+/bootstrap/ssr
 /node_modules/
 /public/build/
 /public/hot
@@ -30,11 +34,16 @@ pnpm-debug.log*
 
 # Logs & local storage
 /storage/logs/*.log
+/storage/framework/sessions/
 *.log
 
 # OS & Editors
 .DS_Store
 Thumbs.db
 .idea/
+.nova/
+.zed/
+.codex/
+.cursor/
 .vscode/*
 !.vscode/extensions.json
