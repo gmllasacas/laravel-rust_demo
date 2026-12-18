@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 
 import AppLayout from '../../layouts/AppLayout';
 
@@ -30,6 +31,8 @@ const FILTER_TABS: Array<{ key: TaskFilter; label: string }> = [
 ];
 
 export default function TasksIndex({ tasks, filter, counts }: TasksIndexProps) {
+    const [editingId, setEditingId] = useState<number | null>(null);
+
     return (
         <AppLayout>
             <Head title="Tasks" />
@@ -126,37 +129,129 @@ export default function TasksIndex({ tasks, filter, counts }: TasksIndexProps) {
                     </div>
                 ) : (
                     <ul className="flex flex-col gap-3">
-                        {tasks.map((task) => (
-                            <li
-                                key={task.id}
-                                className="flex items-start justify-between gap-4 rounded-lg bg-white p-4 shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:bg-[#161615] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"
-                            >
-                                <div className="min-w-0 flex-1">
-                                    <p
-                                        className={`font-medium ${
-                                            task.is_completed ? 'text-[#706f6c] line-through dark:text-[#A1A09A]' : ''
-                                        }`}
-                                    >
-                                        {task.title}
-                                    </p>
-                                    {task.notes && (
-                                        <p className="mt-1 text-sm whitespace-pre-wrap text-[#706f6c] dark:text-[#A1A09A]">
-                                            {task.notes}
-                                        </p>
-                                    )}
-                                </div>
+                        {tasks.map((task) => {
+                            const isEditing = editingId === task.id;
 
-                                <span
-                                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                                        task.is_completed
-                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                                    }`}
+                            return (
+                                <li
+                                    key={task.id}
+                                    className="rounded-lg bg-white p-4 shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:bg-[#161615] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"
                                 >
-                                    {task.is_completed ? 'Completed' : 'Active'}
-                                </span>
-                            </li>
-                        ))}
+                                    {isEditing ? (
+                                        <Form
+                                            action={`/tasks/${task.id}`}
+                                            method="patch"
+                                            onSuccess={() => setEditingId(null)}
+                                            className="flex flex-col gap-3"
+                                        >
+                                            {({ errors, processing }) => (
+                                                <>
+                                                    <div className="flex flex-col gap-1">
+                                                        <label
+                                                            htmlFor={`edit-title-${task.id}`}
+                                                            className="text-xs font-medium text-[#706f6c] dark:text-[#A1A09A]"
+                                                        >
+                                                            Title
+                                                        </label>
+                                                        <input
+                                                            id={`edit-title-${task.id}`}
+                                                            name="title"
+                                                            type="text"
+                                                            required
+                                                            maxLength={255}
+                                                            defaultValue={task.title}
+                                                            className="rounded-md border border-[#e3e3e0] bg-transparent px-3 py-1.5 text-sm outline-none focus:border-[#1b1b18] dark:border-[#3E3E3A] dark:focus:border-[#EDEDEC]"
+                                                        />
+                                                        {errors.title && (
+                                                            <p className="text-xs text-red-600 dark:text-red-400">
+                                                                {errors.title}
+                                                            </p>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="flex flex-col gap-1">
+                                                        <label
+                                                            htmlFor={`edit-notes-${task.id}`}
+                                                            className="text-xs font-medium text-[#706f6c] dark:text-[#A1A09A]"
+                                                        >
+                                                            Notes
+                                                        </label>
+                                                        <textarea
+                                                            id={`edit-notes-${task.id}`}
+                                                            name="notes"
+                                                            rows={2}
+                                                            maxLength={2000}
+                                                            defaultValue={task.notes ?? ''}
+                                                            className="rounded-md border border-[#e3e3e0] bg-transparent px-3 py-1.5 text-sm outline-none focus:border-[#1b1b18] dark:border-[#3E3E3A] dark:focus:border-[#EDEDEC]"
+                                                        />
+                                                        {errors.notes && (
+                                                            <p className="text-xs text-red-600 dark:text-red-400">
+                                                                {errors.notes}
+                                                            </p>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="flex justify-end gap-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setEditingId(null)}
+                                                            className="rounded-md border border-[#e3e3e0] px-3 py-1.5 text-xs font-medium transition hover:bg-[#f5f5f3] dark:border-[#3E3E3A] dark:hover:bg-[#232321]"
+                                                        >
+                                                            Cancel
+                                                        </button>
+                                                        <button
+                                                            type="submit"
+                                                            disabled={processing}
+                                                            className="rounded-md bg-[#1b1b18] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-black disabled:opacity-60 dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:bg-white"
+                                                        >
+                                                            {processing ? 'Saving...' : 'Save'}
+                                                        </button>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </Form>
+                                    ) : (
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div className="min-w-0 flex-1">
+                                                <p
+                                                    className={`font-medium ${
+                                                        task.is_completed
+                                                            ? 'text-[#706f6c] line-through dark:text-[#A1A09A]'
+                                                            : ''
+                                                    }`}
+                                                >
+                                                    {task.title}
+                                                </p>
+                                                {task.notes && (
+                                                    <p className="mt-1 text-sm whitespace-pre-wrap text-[#706f6c] dark:text-[#A1A09A]">
+                                                        {task.notes}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="flex shrink-0 items-center gap-2">
+                                                <span
+                                                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                                        task.is_completed
+                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                                    }`}
+                                                >
+                                                    {task.is_completed ? 'Completed' : 'Active'}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditingId(task.id)}
+                                                    className="rounded-md border border-[#e3e3e0] px-2.5 py-1 text-xs font-medium transition hover:bg-[#f5f5f3] dark:border-[#3E3E3A] dark:hover:bg-[#232321]"
+                                                >
+                                                    Edit
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </li>
+                            );
+                        })}
                     </ul>
                 )}
             </div>

@@ -112,3 +112,68 @@ async fn guests_cannot_create_tasks(app: Application) {
         .await
         .assert_redirect_to("/login");
 }
+
+#[laravel::test]
+async fn authenticated_users_can_update_their_own_task(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let task = create!(Task::factory() {
+        user: &user,
+        title: "Original title",
+        notes: Some("Original notes".to_string()),
+    })
+    .await?;
+
+    let response = app
+        .patch(format!("/tasks/{}", task.id))
+        .acting_as(&user)
+        .form([("title", "Updated title"), ("notes", "Updated notes")])
+        .await;
+
+    response.assert_redirect_to("/tasks");
+
+    let updated = Task::find_or_fail(task.id).await?;
+    assert_eq!(updated.title, "Updated title");
+    assert_eq!(updated.notes.as_deref(), Some("Updated notes"));
+    assert!(!updated.is_completed);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn updating_a_task_rejects_empty_title(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let task = create!(Task::factory() { user: &user, title: "Keep me" }).await?;
+
+    let response = app
+        .patch(format!("/tasks/{}", task.id))
+        .acting_as(&user)
+        .form([("title", "   ")])
+        .await;
+
+    response.assert_invalid(&["title"]);
+
+    let unchanged = Task::find_or_fail(task.id).await?;
+    assert_eq!(unchanged.title, "Keep me");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn users_cannot_update_another_users_task(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let other_user = User::factory().create().await?;
+    let task = create!(Task::factory() { user: &owner, title: "Owner task" }).await?;
+
+    let response = app
+        .patch(format!("/tasks/{}", task.id))
+        .acting_as(&other_user)
+        .form([("title", "Hacked title")])
+        .await;
+
+    response.assert_forbidden();
+
+    let unchanged = Task::find_or_fail(task.id).await?;
+    assert_eq!(unchanged.title, "Owner task");
+
+    Ok(())
+}

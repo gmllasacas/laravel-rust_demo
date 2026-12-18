@@ -33,14 +33,14 @@
   - [x] Implement `GET /tasks` with `filter` (`all`, `active`, `completed`), `counts`, and user scoping
   - [x] Build `Tasks/Index.tsx` matching `TasksIndexProps` with filter tabs and counts
   - [x] Write and pass scoped listing & filter tests
-- [ ] **US-2.2 (Create):**
-  - [ ] Implement `POST /tasks` with validation and `user_id` assignment
-  - [ ] Add create-task form in `Tasks/Index.tsx` with inline server validation errors
-  - [ ] Write and pass creation & validation failure tests
-- [ ] **US-2.3 (Update):**
-  - [ ] Implement `PATCH /tasks/{id}` for `title`/`notes` with ownership check
-  - [ ] Add inline edit UI (`title`/`notes`) in `Tasks/Index.tsx`
-  - [ ] Write and pass update & cross-user isolation tests
+- [x] **US-2.2 (Create):**
+  - [x] Implement `POST /tasks` with validation and `user_id` assignment
+  - [x] Add create-task form in `Tasks/Index.tsx` with inline server validation errors
+  - [x] Write and pass creation & validation failure tests
+- [x] **US-2.3 (Update):**
+  - [x] Implement `PATCH /tasks/{id}` for `title`/`notes` with ownership check
+  - [x] Add inline edit UI (`title`/`notes`) in `Tasks/Index.tsx`
+  - [x] Write and pass update & cross-user isolation tests
 - [ ] **US-2.4 (Toggle Complete):**
   - [ ] Support partial `{ is_completed }` update in `PATCH /tasks/{id}` with ownership check
   - [ ] Add one-click toggle control on each task row in `Tasks/Index.tsx`
