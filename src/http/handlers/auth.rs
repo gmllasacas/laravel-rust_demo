@@ -5,6 +5,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 use laravel::rate_limit::Limit;
 
+use crate::http::handlers::tasks;
 use crate::models::User;
 
 #[laravel::input]
@@ -56,13 +57,21 @@ pub async fn show_login() -> Page {
     inertia::render("Auth/Login", props! {})
 }
 
+pub async fn home(auth: Auth<User>) -> laravel::Result<Redirect> {
+    if auth.check().await? {
+        return Ok(Redirect::to("/tasks"));
+    }
+
+    Ok(Redirect::to("/login"))
+}
+
 pub async fn login(auth: Auth<User>, Valid(form): Valid<LoginInput>) -> laravel::Result<Redirect> {
     auth.attempt(&form.email, &form.password)
         .remember(form.remember)
         .throttle(Limit::per_minute(5))
         .await?;
 
-    Ok(Redirect::to("/tasks"))
+    Ok(Redirect::intended(tasks::index, ()))
 }
 
 pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {
