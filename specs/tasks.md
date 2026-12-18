@@ -28,11 +28,11 @@
 ## Phase 3: Tasks CRUD
 **Suggested Branch:** `phase/3-tasks-crud` | **Issues:** `US-2.1`, `US-2.2`, `US-2.3`, `US-2.4`, `US-2.5`
 
-- [ ] **US-2.1 (List & Filter):**
-  - [ ] Create `tasks` SQLite migration (`user_id` FK + index) and `Task` model (`specs/002-tasks-crud/contract.md`)
-  - [ ] Implement `GET /tasks` with `filter` (`all`, `active`, `completed`), `counts`, and user scoping
-  - [ ] Build `Tasks/Index.tsx` matching `TasksIndexProps` with filter tabs and counts
-  - [ ] Write and pass scoped listing & filter tests
+- [x] **US-2.1 (List & Filter):**
+  - [x] Create `tasks` SQLite migration (`user_id` FK + index) and `Task` model (`specs/002-tasks-crud/contract.md`)
+  - [x] Implement `GET /tasks` with `filter` (`all`, `active`, `completed`), `counts`, and user scoping
+  - [x] Build `Tasks/Index.tsx` matching `TasksIndexProps` with filter tabs and counts
+  - [x] Write and pass scoped listing & filter tests
 - [ ] **US-2.2 (Create):**
   - [ ] Implement `POST /tasks` with validation and `user_id` assignment
   - [ ] Add create-task form in `Tasks/Index.tsx` with inline server validation errors

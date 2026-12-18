@@ -1,6 +1,54 @@
+use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
+use laravel::prelude::*;
+
+use crate::models::{Task, User};
+
+#[laravel::query]
+pub struct TaskFilters {
+    pub filter: Option<String>,
+}
 
 #[laravel::auth::page(home)]
-pub async fn index() -> Page {
-    inertia::render("Tasks/Index", props! {})
+pub async fn index(
+    Authenticated(user): Authenticated<User>,
+    Query(query): Query<TaskFilters>,
+) -> laravel::Result<Page> {
+    let filter = match query.filter.as_deref() {
+        Some("active") => "active",
+        Some("completed") => "completed",
+        _ => "all",
+    };
+
+    let all_tasks = Task::query()
+        .filter(Task::user_id.eq(user.id))
+        .latest(Task::id)
+        .get()
+        .await?;
+
+    let all_count = all_tasks.len();
+    let completed_count = all_tasks.iter().filter(|task| task.is_completed).count();
+    let active_count = all_count - completed_count;
+
+    let tasks: Vec<Task> = all_tasks
+        .into_iter()
+        .filter(|task| match filter {
+            "active" => !task.is_completed,
+            "completed" => task.is_completed,
+            _ => true,
+        })
+        .collect();
+
+    Ok(inertia::render(
+        "Tasks/Index",
+        props! {
+            tasks => tasks,
+            filter => filter,
+            counts => props! {
+                all => all_count,
+                active => active_count,
+                completed => completed_count,
+            },
+        },
+    ))
 }

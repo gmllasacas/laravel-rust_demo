@@ -1,17 +1,111 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 import AppLayout from '../../layouts/AppLayout';
 
-export default function TasksIndex() {
+export interface TaskDto {
+    id: number;
+    title: string;
+    notes: string | null;
+    is_completed: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export type TaskFilter = 'all' | 'active' | 'completed';
+
+export interface TasksIndexProps {
+    tasks: TaskDto[];
+    filter: TaskFilter;
+    counts: {
+        all: number;
+        active: number;
+        completed: number;
+    };
+}
+
+const FILTER_TABS: Array<{ key: TaskFilter; label: string }> = [
+    { key: 'all', label: 'All' },
+    { key: 'active', label: 'Active' },
+    { key: 'completed', label: 'Completed' },
+];
+
+export default function TasksIndex({ tasks, filter, counts }: TasksIndexProps) {
     return (
         <AppLayout>
             <Head title="Tasks" />
 
-            <div className="rounded-lg bg-white p-6 shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:bg-[#161615] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">
-                <h1 className="text-xl font-semibold">Tasks</h1>
-                <p className="mt-1 text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                    Your tasks workspace is ready for Phase 3.
-                </p>
+            <div className="flex flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
+                        <p className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                            Track and organize your personal tasks.
+                        </p>
+                    </div>
+
+                    <nav aria-label="Task filter" className="flex items-center gap-2">
+                        {FILTER_TABS.map((tab) => {
+                            const isActive = filter === tab.key;
+                            const href = tab.key === 'all' ? '/tasks' : `/tasks?filter=${tab.key}`;
+
+                            return (
+                                <Link
+                                    key={tab.key}
+                                    href={href}
+                                    preserveScroll
+                                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                                        isActive
+                                            ? 'bg-[#1b1b18] text-white dark:bg-[#eeeeec] dark:text-[#1C1C1A]'
+                                            : 'border border-[#e3e3e0] bg-white text-[#706f6c] hover:text-[#1b1b18] dark:border-[#3E3E3A] dark:bg-[#161615] dark:text-[#A1A09A] dark:hover:text-[#EDEDEC]'
+                                    }`}
+                                >
+                                    <span>{tab.label}</span>
+                                    <span className="text-xs opacity-75">{counts[tab.key]}</span>
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </div>
+
+                {tasks.length === 0 ? (
+                    <div className="rounded-lg bg-white p-8 text-center text-sm text-[#706f6c] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:bg-[#161615] dark:text-[#A1A09A] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">
+                        No tasks found for this filter.
+                    </div>
+                ) : (
+                    <ul className="flex flex-col gap-3">
+                        {tasks.map((task) => (
+                            <li
+                                key={task.id}
+                                className="flex items-start justify-between gap-4 rounded-lg bg-white p-4 shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:bg-[#161615] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p
+                                        className={`font-medium ${
+                                            task.is_completed ? 'text-[#706f6c] line-through dark:text-[#A1A09A]' : ''
+                                        }`}
+                                    >
+                                        {task.title}
+                                    </p>
+                                    {task.notes && (
+                                        <p className="mt-1 text-sm whitespace-pre-wrap text-[#706f6c] dark:text-[#A1A09A]">
+                                            {task.notes}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <span
+                                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                        task.is_completed
+                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                    }`}
+                                >
+                                    {task.is_completed ? 'Completed' : 'Active'}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </div>
         </AppLayout>
     );
