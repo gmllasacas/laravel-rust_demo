@@ -77,10 +77,7 @@ async fn authenticated_users_can_create_a_task(app: Application) -> laravel::Res
 
     response.assert_redirect_to("/tasks");
 
-    let task = Task::query()
-        .filter(Task::user_id.eq(user.id))
-        .first_or_fail()
-        .await?;
+    let task = Task::query().filter(Task::user_id.eq(user.id)).first_or_fail().await?;
 
     assert_eq!(task.title, "Buy milk");
     assert_eq!(task.notes.as_deref(), Some("2%"));

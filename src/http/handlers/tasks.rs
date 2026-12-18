@@ -78,28 +78,18 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(form): Valid<StoreTask>,
 ) -> laravel::Result<Redirect> {
-    create!(Task {
-        user: &user,
-        ..form
-    })
-    .await?;
+    create!(Task { user: &user, ..form }).await?;
 
     Ok(Redirect::to("/tasks"))
 }
 
-pub async fn update(
-    mut task: Task,
-    Valid(form): Valid<UpdateTask>,
-) -> laravel::Result<Redirect> {
+pub async fn update(mut task: Task, Valid(form): Valid<UpdateTask>) -> laravel::Result<Redirect> {
     update!(task { ..form }).await?;
 
     Ok(Redirect::to("/tasks"))
 }
 
-pub async fn destroy(
-    Authenticated(user): Authenticated<User>,
-    task: Task,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(user): Authenticated<User>, task: Task) -> laravel::Result<Redirect> {
     user.authorize(TaskPolicy::delete, &task).await?;
     task.delete().await?;
 

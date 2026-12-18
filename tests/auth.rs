@@ -19,9 +19,7 @@ async fn visitors_can_register_and_are_logged_in(app: Application) -> laravel::R
         ])
         .await;
 
-    response
-        .assert_redirect_to("/tasks")
-        .assert_authenticated();
+    response.assert_redirect_to("/tasks").assert_authenticated();
 
     let user = User::query()
         .filter(User::email.eq("alice@example.com"))
@@ -50,12 +48,13 @@ async fn registration_rejects_duplicate_email(app: Application) -> laravel::Resu
         ])
         .await;
 
-    response
-        .assert_invalid(&["email"])
-        .assert_guest();
+    response.assert_invalid(&["email"]).assert_guest();
 
     assert_eq!(
-        User::query().filter(User::email.eq("taken@example.com")).count().await?,
+        User::query()
+            .filter(User::email.eq("taken@example.com"))
+            .count()
+            .await?,
         1
     );
 
@@ -74,9 +73,7 @@ async fn registration_requires_matching_password_confirmation(app: Application) 
         ])
         .await;
 
-    response
-        .assert_invalid(&["password"])
-        .assert_guest();
+    response.assert_invalid(&["password"]).assert_guest();
 
     assert_eq!(
         User::query().filter(User::email.eq("bob@example.com")).count().await?,
@@ -97,15 +94,10 @@ async fn users_can_log_in_with_valid_credentials(app: Application) -> laravel::R
 
     let response = app
         .post("/login")
-        .form([
-            ("email", user.email.as_str()),
-            ("password", "secret-pass-123"),
-        ])
+        .form([("email", user.email.as_str()), ("password", "secret-pass-123")])
         .await;
 
-    response
-        .assert_redirect_to("/tasks")
-        .assert_authenticated_as(&user);
+    response.assert_redirect_to("/tasks").assert_authenticated_as(&user);
 
     Ok(())
 }
@@ -116,15 +108,10 @@ async fn login_fails_with_invalid_password(app: Application) -> laravel::Result<
 
     let response = app
         .post("/login")
-        .form([
-            ("email", user.email.as_str()),
-            ("password", "wrong-password"),
-        ])
+        .form([("email", user.email.as_str()), ("password", "wrong-password")])
         .await;
 
-    response
-        .assert_invalid(&["email"])
-        .assert_guest();
+    response.assert_invalid(&["email"]).assert_guest();
 
     Ok(())
 }
@@ -133,15 +120,10 @@ async fn login_fails_with_invalid_password(app: Application) -> laravel::Result<
 async fn login_fails_with_unknown_email(app: Application) {
     let response = app
         .post("/login")
-        .form([
-            ("email", "nobody@example.com"),
-            ("password", "secret-pass-123"),
-        ])
+        .form([("email", "nobody@example.com"), ("password", "secret-pass-123")])
         .await;
 
-    response
-        .assert_invalid(&["email"])
-        .assert_guest();
+    response.assert_invalid(&["email"]).assert_guest();
 }
 
 #[laravel::test]
@@ -150,9 +132,7 @@ async fn authenticated_users_can_log_out(app: Application) -> laravel::Result<()
 
     let response = app.post("/logout").acting_as(&user).await;
 
-    response
-        .assert_redirect_to("/login")
-        .assert_guest();
+    response.assert_redirect_to("/login").assert_guest();
 
     Ok(())
 }
@@ -168,9 +148,7 @@ async fn guests_are_redirected_to_login_from_tasks(app: Application) {
 }
 
 #[laravel::test]
-async fn authenticated_users_can_view_tasks_and_root_redirects_to_tasks(
-    app: Application,
-) -> laravel::Result<()> {
+async fn authenticated_users_can_view_tasks_and_root_redirects_to_tasks(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
     app.get("/tasks").acting_as(&user).await.assert_ok();
@@ -180,20 +158,12 @@ async fn authenticated_users_can_view_tasks_and_root_redirects_to_tasks(
 }
 
 #[laravel::test]
-async fn authenticated_users_are_redirected_from_guest_auth_pages(
-    app: Application,
-) -> laravel::Result<()> {
+async fn authenticated_users_are_redirected_from_guest_auth_pages(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
-    app.get("/login")
-        .acting_as(&user)
-        .await
-        .assert_redirect_to("/tasks");
+    app.get("/login").acting_as(&user).await.assert_redirect_to("/tasks");
 
-    app.get("/register")
-        .acting_as(&user)
-        .await
-        .assert_redirect_to("/tasks");
+    app.get("/register").acting_as(&user).await.assert_redirect_to("/tasks");
 
     Ok(())
 }
@@ -204,22 +174,14 @@ async fn logging_out_blocks_subsequent_requests_to_tasks(app: Application) -> la
 
     let login_response = app
         .post("/login")
-        .form([
-            ("email", user.email.as_str()),
-            ("password", "secret-pass-123"),
-        ])
+        .form([("email", user.email.as_str()), ("password", "secret-pass-123")])
         .await;
 
     login_response.assert_redirect_to("/tasks");
 
-    let logout_response = app
-        .post("/logout")
-        .with_cookies_from(&login_response)
-        .await;
+    let logout_response = app.post("/logout").with_cookies_from(&login_response).await;
 
-    logout_response
-        .assert_redirect_to("/login")
-        .assert_guest();
+    logout_response.assert_redirect_to("/login").assert_guest();
 
     app.get("/tasks")
         .with_cookies_from(&logout_response)
