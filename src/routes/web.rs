@@ -15,6 +15,9 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/tasks", tasks::index);
+        route.post("/tasks", tasks::store);
+        route.patch("/tasks/{task}", tasks::update);
+        route.delete("/tasks/{task}", tasks::destroy);
         route.post("/logout", auth::logout);
     });
 
