@@ -1,4 +1,4 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
 import AppLayout from '../../layouts/AppLayout';
@@ -212,21 +212,46 @@ export default function TasksIndex({ tasks, filter, counts }: TasksIndexProps) {
                                         </Form>
                                     ) : (
                                         <div className="flex items-start justify-between gap-4">
-                                            <div className="min-w-0 flex-1">
-                                                <p
-                                                    className={`font-medium ${
+                                            <div className="flex min-w-0 flex-1 items-start gap-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        router.patch(
+                                                            `/tasks/${task.id}`,
+                                                            { is_completed: !task.is_completed },
+                                                            { preserveScroll: true },
+                                                        )
+                                                    }
+                                                    aria-label={
                                                         task.is_completed
-                                                            ? 'text-[#706f6c] line-through dark:text-[#A1A09A]'
-                                                            : ''
+                                                            ? `Mark "${task.title}" as active`
+                                                            : `Mark "${task.title}" as completed`
+                                                    }
+                                                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs transition ${
+                                                        task.is_completed
+                                                            ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500'
+                                                            : 'border-[#c8c8c3] hover:border-[#1b1b18] dark:border-[#4E4E4A] dark:hover:border-[#EDEDEC]'
                                                     }`}
                                                 >
-                                                    {task.title}
-                                                </p>
-                                                {task.notes && (
-                                                    <p className="mt-1 text-sm whitespace-pre-wrap text-[#706f6c] dark:text-[#A1A09A]">
-                                                        {task.notes}
+                                                    {task.is_completed ? '✓' : ''}
+                                                </button>
+
+                                                <div className="min-w-0 flex-1">
+                                                    <p
+                                                        className={`font-medium ${
+                                                            task.is_completed
+                                                                ? 'text-[#706f6c] line-through dark:text-[#A1A09A]'
+                                                                : ''
+                                                        }`}
+                                                    >
+                                                        {task.title}
                                                     </p>
-                                                )}
+                                                    {task.notes && (
+                                                        <p className="mt-1 text-sm whitespace-pre-wrap text-[#706f6c] dark:text-[#A1A09A]">
+                                                            {task.notes}
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </div>
 
                                             <div className="flex shrink-0 items-center gap-2">

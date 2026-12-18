@@ -41,10 +41,10 @@
   - [x] Implement `PATCH /tasks/{id}` for `title`/`notes` with ownership check
   - [x] Add inline edit UI (`title`/`notes`) in `Tasks/Index.tsx`
   - [x] Write and pass update & cross-user isolation tests
-- [ ] **US-2.4 (Toggle Complete):**
-  - [ ] Support partial `{ is_completed }` update in `PATCH /tasks/{id}` with ownership check
-  - [ ] Add one-click toggle control on each task row in `Tasks/Index.tsx`
-  - [ ] Write and pass toggle & ownership tests
+- [x] **US-2.4 (Toggle Complete):**
+  - [x] Support partial `{ is_completed }` update in `PATCH /tasks/{id}` with ownership check
+  - [x] Add one-click toggle control on each task row in `Tasks/Index.tsx`
+  - [x] Write and pass toggle & ownership tests
 - [ ] **US-2.5 (Delete):**
   - [ ] Implement `DELETE /tasks/{id}` with ownership check
   - [ ] Add delete button on each task row in `Tasks/Index.tsx`

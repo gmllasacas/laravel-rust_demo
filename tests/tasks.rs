@@ -1,6 +1,7 @@
 use app::models::{Task, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use serde_json::json;
 
 #[laravel::test]
 async fn users_only_see_their_own_tasks(app: Application) -> laravel::Result<()> {
@@ -174,6 +175,51 @@ async fn users_cannot_update_another_users_task(app: Application) -> laravel::Re
 
     let unchanged = Task::find_or_fail(task.id).await?;
     assert_eq!(unchanged.title, "Owner task");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn authenticated_users_can_toggle_task_completion(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let task = create!(Task::factory() { user: &user, title: "Toggle me" }).await?;
+
+    app.patch(format!("/tasks/{}", task.id))
+        .acting_as(&user)
+        .json(json!({ "is_completed": true }))
+        .await
+        .assert_redirect_to("/tasks");
+
+    let completed = Task::find_or_fail(task.id).await?;
+    assert!(completed.is_completed);
+    assert_eq!(completed.title, "Toggle me");
+
+    app.patch(format!("/tasks/{}", task.id))
+        .acting_as(&user)
+        .json(json!({ "is_completed": false }))
+        .await
+        .assert_redirect_to("/tasks");
+
+    let active = Task::find_or_fail(task.id).await?;
+    assert!(!active.is_completed);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn users_cannot_toggle_another_users_task(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let other_user = User::factory().create().await?;
+    let task = create!(Task::factory() { user: &owner, title: "Private task" }).await?;
+
+    app.patch(format!("/tasks/{}", task.id))
+        .acting_as(&other_user)
+        .json(json!({ "is_completed": true }))
+        .await
+        .assert_forbidden();
+
+    let unchanged = Task::find_or_fail(task.id).await?;
+    assert!(!unchanged.is_completed);
 
     Ok(())
 }
