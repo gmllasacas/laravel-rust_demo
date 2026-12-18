@@ -1,38 +1,110 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Rust Demo - Auth & Tasks CRUD
 
-## About Laravel
+[English](README.md) | [Español](README.es.md)
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+![Laravel Rust](https://img.shields.io/badge/Laravel_for_Rust-0.4-FF2D20?style=flat&logo=laravel&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-1.99%2B-000000?style=flat&logo=rust&logoColor=white)
+![React](https://img.shields.io/badge/React-19-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Inertia.js](https://img.shields.io/badge/Inertia.js-v3-9553E9?style=flat&logo=inertia&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=flat&logo=sqlite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat)
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Project Description
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+A full-stack **Laravel for Rust** demo built using **Spec-Driven Development (SDD)**. It demonstrates session-based authentication and a user-scoped **Tasks** CRUD application backed by **SQLite** and rendered with **Inertia.js + React + TypeScript + Tailwind CSS**.
 
-## Learning Laravel
+### Implemented Features
+- **Authentication (`specs/001-auth/`):** Registration (`POST /register`), login with throttling and remember-me (`POST /login`), logout with history clearing (`POST /logout`), and guest/auth route guards (`/` -> `/login` or `/tasks`).
+- **Tasks CRUD (`specs/002-tasks-crud/`):**
+  - List user-scoped tasks ordered newest first with `All`, `Active`, and `Completed` filter counts (`GET /tasks`).
+  - Create tasks with `title` and optional `notes` (`POST /tasks`).
+  - Inline edit `title` and `notes` (`PATCH /tasks/{task}`).
+  - One-click completion toggle (`PATCH /tasks/{task}`).
+  - Delete tasks (`DELETE /tasks/{task}`).
+  - Policy-enforced ownership (`TaskPolicy`) preventing cross-user access.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+---
 
-## Contributing
+## Architecture Diagram
 
-We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
+```mermaid
+flowchart LR
+    Browser["Browser (React + Inertia v3 + Tailwind v4)"]
+    Router["Axum / Laravel Router"]
+    GuestMW["RedirectIfAuthenticated"]
+    AuthMW["Authenticate"]
+    InertiaMW["HandleInertiaRequests (auth.user + flash)"]
+    AuthHandler["Auth Handlers (register, login, logout, home)"]
+    TasksHandler["Tasks Handlers (index, store, update, destroy)"]
+    Policy["TaskPolicy (owner check)"]
+    Models["Typed Models (User, Task)"]
+    SQLite[("SQLite (storage/app/database.sqlite)")]
 
-## Code of Conduct
+    Browser <-->|"HTTP / Inertia JSON"| Router
+    Router --> InertiaMW
+    InertiaMW --> GuestMW --> AuthHandler
+    InertiaMW --> AuthMW --> AuthHandler
+    InertiaMW --> AuthMW --> TasksHandler
+    TasksHandler --> Policy
+    AuthHandler --> Models
+    TasksHandler --> Models
+    Models <--> SQLite
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Spec-Driven Development Layout
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+- [BASE.md](BASE.md) - Project constitution, stack boundaries, and engineering rules
+- [specs/001-auth/spec.md](specs/001-auth/spec.md) & [specs/001-auth/contract.md](specs/001-auth/contract.md) - Auth requirements, `users` schema, routes, and shared Inertia props
+- [specs/002-tasks-crud/spec.md](specs/002-tasks-crud/spec.md) & [specs/002-tasks-crud/contract.md](specs/002-tasks-crud/contract.md) - Tasks CRUD requirements, `tasks` schema, routes, and `TasksIndexProps`
+- [specs/tasks.md](specs/tasks.md) - Phased implementation checklist
+
+---
+
+## Getting Started
+
+### Option 1: Docker (Single Command)
+Run the full stack (migrations + Rust server + prebuilt React assets + persistent SQLite volume) with one command:
+```powershell
+docker compose up --build
+```
+Open `http://localhost:8000` in your browser.
+
+### Option 2: Local Development
+
+#### Prerequisites
+- Rust `1.99+` (via `rustup`)
+- Node.js `22+` / `24+` and `npm`
+- Laravel CLI (`laravel`)
+
+#### Run Locally
+```powershell
+cp .env.example .env
+# Configure DB_CONNECTION=sqlite and DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
+npm install
+laravel migrate
+laravel dev
+```
+Open `http://localhost:8000` in your browser.
+
+---
+
+## Verification & Quality Checks
+
+```powershell
+# Rust
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+
+# Frontend
+npm run types:check
+npm run check
+npm run build
+```
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Open-sourced under the [MIT license](https://opensource.org/licenses/MIT).

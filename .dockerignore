@@ -1,0 +1,14 @@
+.git
+.gitignore
+/target
+/node_modules
+/public/build
+/public/hot
+.vite
+.env
+.env.*
+!.env.example
+storage/app/*.sqlite
+storage/app/*.sqlite-*
+storage/logs/*.log
+*.log

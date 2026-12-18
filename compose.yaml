@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "Laravel Rust Demo"
+      APP_ENV: "production"
+      APP_DEBUG: "false"
+      APP_URL: "http://localhost:8000"
+      APP_KEY: "${APP_KEY:-base64:zn754WqnLuunDuO2NlV4K36TqT5eShJkyMWAYgrllSo=}"
+      LOG_CHANNEL: "stderr"
+      LOG_LEVEL: "info"
+      DB_CONNECTION: "sqlite"
+      DATABASE_URL: "sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal"
+      SESSION_DRIVER: "database"
+      CACHE_STORE: "database"
+      QUEUE_CONNECTION: "database"
+    volumes:
+      - sqlite_data:/app/storage/app
+
+volumes:
+  sqlite_data:

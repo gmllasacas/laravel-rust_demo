@@ -56,3 +56,4 @@
 - [x] Run full test suite (`cargo test`) and verify all Auth + Tasks acceptance criteria pass
 - [x] Verify production frontend build (`npm run build`) and smoke-test the running app
 - [x] Verify the CI pipeline
+- [x] Add and verify docker support
