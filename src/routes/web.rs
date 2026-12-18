@@ -9,6 +9,8 @@ pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/register", auth::show_register);
         route.post("/register", auth::register);
+        route.get("/login", auth::show_login);
+        route.post("/login", auth::login);
     });
 
     route.fallback(async || laravel::abort(404));

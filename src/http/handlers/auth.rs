@@ -3,6 +3,7 @@ use laravel::hash::Password;
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::rate_limit::Limit;
 
 use crate::models::User;
 
@@ -16,6 +17,18 @@ pub struct RegisterInput {
     pub email: String,
     #[validate(required, password, confirmed)]
     pub password: Password,
+}
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct LoginInput {
+    #[transform(lowercase)]
+    #[validate(required, email)]
+    pub email: String,
+    #[validate(required)]
+    pub password: Password,
+    #[serde(default)]
+    pub remember: bool,
 }
 
 pub async fn show_register() -> Page {
@@ -34,6 +47,20 @@ pub async fn register(
     .await?;
 
     auth.login(&user).await?;
+
+    Ok(Redirect::to("/tasks"))
+}
+
+#[laravel::auth::page(login)]
+pub async fn show_login() -> Page {
+    inertia::render("Auth/Login", props! {})
+}
+
+pub async fn login(auth: Auth<User>, Valid(form): Valid<LoginInput>) -> laravel::Result<Redirect> {
+    auth.attempt(&form.email, &form.password)
+        .remember(form.remember)
+        .throttle(Limit::per_minute(5))
+        .await?;
 
     Ok(Redirect::to("/tasks"))
 }

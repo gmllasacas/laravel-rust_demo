@@ -1,4 +1,5 @@
 use app::models::User;
+use laravel::model::create;
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -83,4 +84,62 @@ async fn registration_requires_matching_password_confirmation(app: Application) 
     );
 
     Ok(())
+}
+
+#[laravel::test]
+async fn login_page_renders_for_guests(app: Application) {
+    app.get("/login").await.assert_ok();
+}
+
+#[laravel::test]
+async fn users_can_log_in_with_valid_credentials(app: Application) -> laravel::Result<()> {
+    let user = create!(User::factory() { password: "secret-pass-123" }).await?;
+
+    let response = app
+        .post("/login")
+        .form([
+            ("email", user.email.as_str()),
+            ("password", "secret-pass-123"),
+        ])
+        .await;
+
+    response
+        .assert_redirect_to("/tasks")
+        .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn login_fails_with_invalid_password(app: Application) -> laravel::Result<()> {
+    let user = create!(User::factory() { password: "secret-pass-123" }).await?;
+
+    let response = app
+        .post("/login")
+        .form([
+            ("email", user.email.as_str()),
+            ("password", "wrong-password"),
+        ])
+        .await;
+
+    response
+        .assert_invalid(&["email"])
+        .assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn login_fails_with_unknown_email(app: Application) {
+    let response = app
+        .post("/login")
+        .form([
+            ("email", "nobody@example.com"),
+            ("password", "secret-pass-123"),
+        ])
+        .await;
+
+    response
+        .assert_invalid(&["email"])
+        .assert_guest();
 }
