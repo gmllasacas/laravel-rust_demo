@@ -63,3 +63,52 @@ async fn tasks_can_be_filtered_by_status(app: Application) -> laravel::Result<()
 
     Ok(())
 }
+
+#[laravel::test]
+async fn authenticated_users_can_create_a_task(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    let response = app
+        .post("/tasks")
+        .acting_as(&user)
+        .form([("title", "Buy milk"), ("notes", "2%")])
+        .await;
+
+    response.assert_redirect_to("/tasks");
+
+    let task = Task::query()
+        .filter(Task::user_id.eq(user.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(task.title, "Buy milk");
+    assert_eq!(task.notes.as_deref(), Some("2%"));
+    assert!(!task.is_completed);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn creating_a_task_requires_a_title(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    let response = app
+        .post("/tasks")
+        .acting_as(&user)
+        .form([("title", "   "), ("notes", "Orphan notes")])
+        .await;
+
+    response.assert_invalid(&["title"]);
+
+    assert_eq!(Task::query().filter(Task::user_id.eq(user.id)).count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn guests_cannot_create_tasks(app: Application) {
+    app.post("/tasks")
+        .form([("title", "Unauthorized task")])
+        .await
+        .assert_redirect_to("/login");
+}

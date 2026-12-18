@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 
 import AppLayout from '../../layouts/AppLayout';
 
@@ -66,6 +66,59 @@ export default function TasksIndex({ tasks, filter, counts }: TasksIndexProps) {
                         })}
                     </nav>
                 </div>
+
+                <section className="rounded-lg bg-white p-5 shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:bg-[#161615] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">
+                    <Form action="/tasks" method="post" resetOnSuccess className="flex flex-col gap-3">
+                        {({ errors, processing }) => (
+                            <>
+                                <div className="flex flex-col gap-1">
+                                    <label htmlFor="title" className="text-sm font-medium">
+                                        New task
+                                    </label>
+                                    <input
+                                        id="title"
+                                        name="title"
+                                        type="text"
+                                        required
+                                        maxLength={255}
+                                        placeholder="What needs to be done?"
+                                        className="rounded-md border border-[#e3e3e0] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#1b1b18] dark:border-[#3E3E3A] dark:focus:border-[#EDEDEC]"
+                                    />
+                                    {errors.title && (
+                                        <p className="text-xs text-red-600 dark:text-red-400">{errors.title}</p>
+                                    )}
+                                </div>
+
+                                <div className="flex flex-col gap-1">
+                                    <label htmlFor="notes" className="text-sm font-medium">
+                                        Notes (optional)
+                                    </label>
+                                    <textarea
+                                        id="notes"
+                                        name="notes"
+                                        rows={2}
+                                        maxLength={2000}
+                                        placeholder="Add any extra details..."
+                                        className="rounded-md border border-[#e3e3e0] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#1b1b18] dark:border-[#3E3E3A] dark:focus:border-[#EDEDEC]"
+                                    />
+                                    {errors.notes && (
+                                        <p className="text-xs text-red-600 dark:text-red-400">{errors.notes}</p>
+                                    )}
+                                </div>
+
+                                <div className="flex justify-end">
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="rounded-md bg-[#1b1b18] px-4 py-2 text-sm font-medium text-white transition hover:bg-black disabled:opacity-60 dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:bg-white"
+                                    >
+                                        {processing ? 'Adding...' : 'Add task'}
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                </section>
 
                 {tasks.length === 0 ? (
                     <div className="rounded-lg bg-white p-8 text-center text-sm text-[#706f6c] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:bg-[#161615] dark:text-[#A1A09A] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">

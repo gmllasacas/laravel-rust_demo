@@ -1,5 +1,6 @@
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
+use laravel::model::create;
 use laravel::prelude::*;
 
 use crate::models::{Task, User};
@@ -7,6 +8,15 @@ use crate::models::{Task, User};
 #[laravel::query]
 pub struct TaskFilters {
     pub filter: Option<String>,
+}
+
+#[laravel::input(fills = Task)]
+#[validate(authenticated)]
+pub struct StoreTask {
+    #[validate(required, max_length(255))]
+    pub title: String,
+    #[validate(max_length(2000))]
+    pub notes: Option<String>,
 }
 
 #[laravel::auth::page(home)]
@@ -51,4 +61,17 @@ pub async fn index(
             },
         },
     ))
+}
+
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Valid(form): Valid<StoreTask>,
+) -> laravel::Result<Redirect> {
+    create!(Task {
+        user: &user,
+        ..form
+    })
+    .await?;
+
+    Ok(Redirect::to("/tasks"))
 }
