@@ -143,3 +143,21 @@ async fn login_fails_with_unknown_email(app: Application) {
         .assert_invalid(&["email"])
         .assert_guest();
 }
+
+#[laravel::test]
+async fn authenticated_users_can_log_out(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    let response = app.post("/logout").acting_as(&user).await;
+
+    response
+        .assert_redirect_to("/login")
+        .assert_guest();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn guests_cannot_post_logout(app: Application) {
+    app.post("/logout").await.assert_redirect_to("/login");
+}

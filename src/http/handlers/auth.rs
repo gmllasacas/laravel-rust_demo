@@ -1,6 +1,6 @@
 use laravel::auth::Auth;
 use laravel::hash::Password;
-use laravel::inertia::{self, Page, props};
+use laravel::inertia::{self, Inertia, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::rate_limit::Limit;
@@ -63,4 +63,11 @@ pub async fn login(auth: Auth<User>, Valid(form): Valid<LoginInput>) -> laravel:
         .await?;
 
     Ok(Redirect::to("/tasks"))
+}
+
+pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {
+    auth.logout().await?;
+    inertia.clear_history();
+
+    Ok(Redirect::to("/login"))
 }

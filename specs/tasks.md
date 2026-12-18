@@ -22,7 +22,7 @@
 
 - [x] **US-1.1:** Verify built-in Register route (`GET/POST /register`), React page, and tests
 - [x] **US-1.2:** Verify built-in Login route (`GET/POST /login`), React page, and tests
-- [ ] **US-1.3:** Verify Logout route (`POST /logout`), layout logout button, and session invalidation test
+- [x] **US-1.3:** Verify Logout route (`POST /logout`), layout logout button, and session invalidation test
 - [ ] **US-1.4:** Configure `/` and guest/auth redirects (`/login` <-> `/tasks`) and route guard tests
 
 ## Phase 3: Tasks CRUD
