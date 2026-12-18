@@ -45,10 +45,10 @@
   - [x] Support partial `{ is_completed }` update in `PATCH /tasks/{id}` with ownership check
   - [x] Add one-click toggle control on each task row in `Tasks/Index.tsx`
   - [x] Write and pass toggle & ownership tests
-- [ ] **US-2.5 (Delete):**
-  - [ ] Implement `DELETE /tasks/{id}` with ownership check
-  - [ ] Add delete button on each task row in `Tasks/Index.tsx`
-  - [ ] Write and pass deletion & cross-user isolation tests
+- [x] **US-2.5 (Delete):**
+  - [x] Implement `DELETE /tasks/{id}` with ownership check
+  - [x] Add delete button on each task row in `Tasks/Index.tsx`
+  - [x] Write and pass deletion & cross-user isolation tests
 
 ## Phase 4: End-to-End Verification
 **Suggested Branch:** `phase/4-verification` | **Issues:** `Chore-2`

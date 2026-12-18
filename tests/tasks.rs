@@ -223,3 +223,34 @@ async fn users_cannot_toggle_another_users_task(app: Application) -> laravel::Re
 
     Ok(())
 }
+
+#[laravel::test]
+async fn authenticated_users_can_delete_their_own_task(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let task = create!(Task::factory() { user: &user, title: "Delete me" }).await?;
+
+    app.delete(format!("/tasks/{}", task.id))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/tasks");
+
+    assert!(Task::find(task.id).await?.is_none());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn users_cannot_delete_another_users_task(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let other_user = User::factory().create().await?;
+    let task = create!(Task::factory() { user: &owner, title: "Keep me" }).await?;
+
+    app.delete(format!("/tasks/{}", task.id))
+        .acting_as(&other_user)
+        .await
+        .assert_forbidden();
+
+    assert!(Task::find(task.id).await?.is_some());
+
+    Ok(())
+}

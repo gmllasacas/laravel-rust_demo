@@ -271,6 +271,17 @@ export default function TasksIndex({ tasks, filter, counts }: TasksIndexProps) {
                                                 >
                                                     Edit
                                                 </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        router.delete(`/tasks/${task.id}`, {
+                                                            preserveScroll: true,
+                                                        })
+                                                    }
+                                                    className="rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50"
+                                                >
+                                                    Delete
+                                                </button>
                                             </div>
                                         </div>
                                     )}

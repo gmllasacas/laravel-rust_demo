@@ -95,3 +95,13 @@ pub async fn update(
 
     Ok(Redirect::to("/tasks"))
 }
+
+pub async fn destroy(
+    Authenticated(user): Authenticated<User>,
+    task: Task,
+) -> laravel::Result<Redirect> {
+    user.authorize(TaskPolicy::delete, &task).await?;
+    task.delete().await?;
+
+    Ok(Redirect::to("/tasks"))
+}
